@@ -14,6 +14,7 @@ from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import average_precision_score, precision_recall_curve, precision_score, recall_score, f1_score, roc_auc_score, brier_score_loss, confusion_matrix
 from risktrace.audit import audit, FILES
+from risktrace.metrics import per_time_step
 
 class MeanSAGE(nn.Module):
     def __init__(self, n_in, n_out):
@@ -34,7 +35,7 @@ def load_snapshots(folder, feature_count):
     audit(folder)
     f=pd.read_csv(folder / FILES['features'],header=None,dtype={0:str}); c=pd.read_csv(folder / FILES['classes'],dtype=str); c.columns=['id','label']
     f=f.merge(c,left_on=0,right_on='id',validate='one_to_one'); feature_cols=list(range(2,2+feature_count)); values=f[feature_cols].apply(pd.to_numeric,errors='raise').to_numpy(dtype=np.float32)
-    train=(f[1].to_numpy()<=30); imputer=SimpleImputer(strategy='median'); scaler=StandardScaler(); values[train]=scaler.fit_transform(imputer.fit_transform(values[train])); values[~train]=scaler.transform(imputer.transform(values[~train]))
+    train=(f[1].to_numpy()<=30) & f.label.isin(['1','2']).to_numpy(); imputer=SimpleImputer(strategy='median'); scaler=StandardScaler(); scaler.fit(imputer.fit_transform(values[train])); values=scaler.transform(imputer.transform(values)).astype(np.float32)
     edges=pd.read_csv(folder / FILES['edges'],dtype=str); edges.columns=['source','target']; times=f.set_index(0)[1]; edges=edges[edges.source.map(times).eq(edges.target.map(times))]
     snapshots=[]
     for t,part in f.groupby(1,sort=True):
@@ -74,11 +75,12 @@ def run(folder, output, feature_count, epochs=30, seed=42):
             if patience>=5: break
     model.load_state_dict(best_state); truth,score=collect(model,snapshots,31,34); p,r,thresholds=precision_recall_curve(truth,score); fs=2*p[:-1]*r[:-1]/np.maximum(p[:-1]+r[:-1],1e-12); threshold=float(thresholds[np.argmax(fs)]) if len(thresholds) else .5
     truth,score=collect(model,snapshots,35,49); pred=score>=threshold
-    result={'model':'directed mean GraphSAGE','seed':seed,'feature_count':feature_count,'epochs_run':epoch+1,'best_validation_ap':float(best),'threshold_selected_on_validation':threshold,'test_count':len(truth),'average_precision':float(average_precision_score(truth,score)),'precision':float(precision_score(truth,pred,zero_division=0)),'recall':float(recall_score(truth,pred,zero_division=0)),'f1':float(f1_score(truth,pred,zero_division=0)),'roc_auc':float(roc_auc_score(truth,score)),'brier':float(brier_score_loss(truth,score)),'confusion_matrix':confusion_matrix(truth,pred).tolist(),'cross_time_edges':'excluded','observation_model':'retrospective within each time step'}
+    result={'model':'directed mean GraphSAGE','seed':seed,'feature_count':feature_count,'epochs_run':epoch+1,'best_validation_ap':float(best),'threshold_selected_on_validation':threshold,'test_count':len(truth),'average_precision':float(average_precision_score(truth,score)),'precision':float(precision_score(truth,pred,zero_division=0)),'recall':float(recall_score(truth,pred,zero_division=0)),'f1':float(f1_score(truth,pred,zero_division=0)),'roc_auc':float(roc_auc_score(truth,score)),'brier':float(brier_score_loss(truth,score)),'confusion_matrix':confusion_matrix(truth,pred).tolist(),'per_time_step':per_time_step(truth,score,np.concatenate([np.full(int((y>=0).sum()),t) for t,x,e,y in snapshots if 35<=t<=49])),'preprocessing':'median imputer and standard scaler fit on labeled training nodes only','cross_time_edges':'excluded','observation_model':'retrospective within each time step'}
     output.parent.mkdir(parents=True,exist_ok=True); output.write_text(json.dumps(result,indent=2),encoding='utf8')
 
 def main():
     p=argparse.ArgumentParser(); p.add_argument('input',type=Path); p.add_argument('--local-feature-count',type=int,required=True); p.add_argument('--output',type=Path,required=True); p.add_argument('--epochs',type=int,default=30); p.add_argument('--seed',type=int,default=42); a=p.parse_args(); run(a.input,a.output,a.local_feature_count,a.epochs,a.seed)
 if __name__=='__main__': main()
+
 
 
