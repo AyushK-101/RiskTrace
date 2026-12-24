@@ -6,3 +6,5 @@ data/processed/
 artifacts/
 .env
 .uv-cache/
+*.egg-info/
+
