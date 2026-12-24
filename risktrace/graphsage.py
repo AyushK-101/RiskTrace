@@ -52,7 +52,7 @@ def collect(model, snapshots, lo, hi):
     return np.asarray(targets),np.asarray(scores)
 
 def run(folder, output, feature_count, epochs=30, seed=42):
-    if not 1<=feature_count<=165: raise ValueError('Invalid local feature count')
+    if not 1<=feature_count<=20: raise ValueError('Pilot permits at most 20 features to avoid known future-information ranges')
     random.seed(seed); np.random.seed(seed); torch.manual_seed(seed)
     snapshots=load_snapshots(folder,feature_count); y_train=torch.cat([y[y>=0] for t,x,e,y in snapshots if t<=30]); positives=int((y_train==1).sum()); negatives=int((y_train==0).sum())
     if not positives or not negatives: raise ValueError('Training split must contain both classes')
@@ -80,4 +80,5 @@ def run(folder, output, feature_count, epochs=30, seed=42):
 def main():
     p=argparse.ArgumentParser(); p.add_argument('input',type=Path); p.add_argument('--local-feature-count',type=int,required=True); p.add_argument('--output',type=Path,required=True); p.add_argument('--epochs',type=int,default=30); p.add_argument('--seed',type=int,default=42); a=p.parse_args(); run(a.input,a.output,a.local_feature_count,a.epochs,a.seed)
 if __name__=='__main__': main()
+
 
