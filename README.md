@@ -4,7 +4,7 @@ An interactive, synthetic transaction investigation demo. Open [index.html](inde
 
 ## Status
 
-This is an early interface prototype, not the completed research system. Scores, transactions and evidence are fictional. The summary is deterministic; there is no trained classifier, LLM, agent, backend, real dataset, or measured performance. The demo does not make financial decisions or prove wrongdoing. It is not affiliated with PayPal.
+This is an early interface prototype, not the completed research system. Scores, transactions and evidence are fictional. The summary is deterministic; the public demo has no trained classifier, LLM, agent, backend, or real transactions. Separate exploratory model experiments were run in Kaggle; see [pilot results](docs/pilot-results.md). The demo does not make financial decisions or prove wrongdoing. It is not affiliated with PayPal.
 
 The intended next milestones are licensed acquisition and audit of the [Elliptic dataset](https://www.kaggle.com/datasets/ellipticco/elliptic-data-set), leakage-safe temporal model training and evaluation, bounded evidence retrieval, a verifiable tool-calling agent, and a held-out benchmark. See the [research paper](https://arxiv.org/abs/1908.02591) for context. Do not commit raw data without confirming its terms.
 
@@ -14,14 +14,14 @@ The site is static and can be published free with GitHub Pages from the reposito
 
 ## Research pipeline (experimental)
 
-A first data audit and temporal tabular baseline are implemented in `risktrace/`. They have not yet been run against the Elliptic release. Obtain the dataset directly from Kaggle after reviewing its terms; place the three CSV files in `data/raw/` and keep them out of Git. Use Python 3.11+ and install with `pip install -e .`. Run:
+A data audit and temporal tabular baselines are implemented in `risktrace/`. Related exploratory models were run interactively in Kaggle; see [pilot results](docs/pilot-results.md). Obtain the dataset directly from Kaggle after reviewing its terms; place the three CSV files in `data/raw/` and keep them out of Git. Use Python 3.11+ and install with `pip install -e .`. Run:
 
 ```bash
 python -m risktrace.audit data/raw --output artifacts/audit.json
 python -m risktrace.baselines data/raw --local-feature-count N --output artifacts/baselines.json
 ```
 
-Replace `N` with the local feature count verified from the dataset documentation. The code excludes unknown labels, fits preprocessing on training only, selects F1 thresholds on validation, and evaluates on a later test period. The exact schema and feature positions still need validation against the actual downloaded edition. Avoid repeated test-set tuning. An initial GraphSAGE implementation is available but has not been run; a real agent, benchmark, and production API are not implemented.
+Replace `N` with the local feature count verified from the dataset documentation. The code excludes unknown labels, fits preprocessing on training only, selects F1 thresholds on validation, and evaluates on a later test period. The exact schema and feature positions still need validation against the actual downloaded edition. Avoid repeated test-set tuning. An initial GraphSAGE implementation is available; a related implementation was run as a Kaggle pilot; a real agent, benchmark, and production API are not implemented.
 
 The bounded graph retrieval module can be checked without third-party dependencies:
 
@@ -33,6 +33,11 @@ It restricts traversal to the case's time step, preserves flow direction, and re
 
 ## Kaggle research notebook
 
-Import [the Kaggle notebook](notebooks/kaggle_research.ipynb), attach the original Elliptic dataset with **Add Input**, and enable notebook internet for the initial repository clone. Run the audit first, verify dataset terms and local-feature positions, and set `LOCAL_FEATURE_COUNT` only after confirmation. Experiment outputs go to `/kaggle/working/risktrace-results` and include input checksums. Run the test split only after freezing the experiment. The notebook and GraphSAGE code have not yet been run on Kaggle or the real dataset; results are not claimed. It requires PyTorch plus the existing baseline dependencies in the notebook environment.
+Import [the Kaggle notebook](notebooks/kaggle_research.ipynb), attach the original Elliptic dataset with **Add Input**, and enable notebook internet for the initial repository clone. Run the audit first, verify dataset terms and local-feature positions, and set `LOCAL_FEATURE_COUNT` only after confirmation. Experiment outputs go to `/kaggle/working/risktrace-results` and include input checksums. Run the test split only after freezing the experiment. The repository notebook has not yet been run end to end; an interactive Kaggle pilot used related code, documented in the pilot results. It requires PyTorch plus the existing baseline dependencies in the notebook environment.
+
+
+## Feature availability warning and pilot protocol
+
+The [dataset publisher's data card](https://www.kaggle.com/datasets/ellipticco/elliptic-data-set) identifies future information in address features f23–f94 and forward-neighbor features f131–f166. The Kaggle pilot uses zero-based CSV columns 2–21 (20 numeric columns), excludes the timestamp, the flagged address range and all aggregate features, and omits an additional boundary column conservatively. The publisher does not fully specify feature semantics; this does not establish transaction-time availability. Graphs represent end-of-window context and results are retrospective. The split was inspected before running test scores; the reported initial run is exploratory and cannot serve as a fresh untouched holdout for subsequent tuning.
 
 
