@@ -4,6 +4,10 @@ from pathlib import Path
 import pandas as pd
 
 FILES = {'features':'elliptic_txs_features.csv','edges':'elliptic_txs_edgelist.csv','classes':'elliptic_txs_classes.csv'}
+def checksum(path):
+    with path.open('rb') as stream:
+        return hashlib.file_digest(stream, 'sha256').hexdigest()
+
 def audit(folder):
     paths = {k: Path(folder) / v for k,v in FILES.items()}
     features = pd.read_csv(paths['features'], header=None, dtype={0:str})
@@ -27,9 +31,11 @@ def audit(folder):
     times = features.set_index('tx_id').time_step
     merged = features[['tx_id','time_step']].merge(classes,on='tx_id',validate='one_to_one')
     merged['partition'] = pd.cut(merged.time_step,[0,30,34,49],labels=['train','validation','test'])
-    return {'sha256':{k:hashlib.file_digest(p.open('rb'),'sha256').hexdigest() for k,p in paths.items()},'features_shape':list(features.shape),'edge_count':len(edges),'duplicate_edges':int(edges.duplicated().sum()),'self_loops':int((edges.source == edges.target).sum()),'cross_time_edges':int((edges.source.map(times).to_numpy()!=edges.target.map(times).to_numpy()).sum()),'missing_values':int(features.isna().sum().sum()),'label_counts':{str(p):g['class'].value_counts().to_dict() for p,g in merged.groupby('partition',observed=True)}}
+    return {'sha256':{k:checksum(p) for k,p in paths.items()},'features_shape':list(features.shape),'edge_count':len(edges),'duplicate_edges':int(edges.duplicated().sum()),'self_loops':int((edges.source == edges.target).sum()),'cross_time_edges':int((edges.source.map(times).to_numpy()!=edges.target.map(times).to_numpy()).sum()),'missing_values':int(features.isna().sum().sum()),'label_counts':{str(p):g['class'].value_counts().to_dict() for p,g in merged.groupby('partition',observed=True)}}
 
 def main():
     parser=argparse.ArgumentParser(); parser.add_argument('input',type=Path); parser.add_argument('--output',type=Path,required=True)
     args=parser.parse_args(); result=audit(args.input); args.output.parent.mkdir(parents=True,exist_ok=True); args.output.write_text(json.dumps(result,indent=2),encoding='utf8'); print(json.dumps(result,indent=2))
 if __name__ == '__main__': main()
+
+
