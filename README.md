@@ -21,7 +21,7 @@ python -m risktrace.audit data/raw --output artifacts/audit.json
 python -m risktrace.baselines data/raw --local-feature-count N --output artifacts/baselines.json
 ```
 
-Replace `N` with the local feature count verified from the dataset documentation. The code excludes unknown labels, fits preprocessing on training only, selects F1 thresholds on validation, and evaluates on a later test period. The exact schema and feature positions still need validation against the actual downloaded edition. Avoid repeated test-set tuning. GraphSAGE, a real agent, benchmark, and production API are not implemented.
+Replace `N` with the local feature count verified from the dataset documentation. The code excludes unknown labels, fits preprocessing on training only, selects F1 thresholds on validation, and evaluates on a later test period. The exact schema and feature positions still need validation against the actual downloaded edition. Avoid repeated test-set tuning. An initial GraphSAGE implementation is available but has not been run; a real agent, benchmark, and production API are not implemented.
 
 The bounded graph retrieval module can be checked without third-party dependencies:
 
@@ -30,3 +30,9 @@ python -m unittest discover -s tests -v
 ```
 
 It restricts traversal to the case's time step, preserves flow direction, and reports truncation. It is not yet connected to the browser demo or a live evidence store.
+
+## Kaggle research notebook
+
+Import [the Kaggle notebook](notebooks/kaggle_research.ipynb), attach the original Elliptic dataset with **Add Input**, and enable notebook internet for the initial repository clone. Run the audit first, verify dataset terms and local-feature positions, and set `LOCAL_FEATURE_COUNT` only after confirmation. Experiment outputs go to `/kaggle/working/risktrace-results` and include input checksums. Run the test split only after freezing the experiment. The notebook and GraphSAGE code have not yet been run on Kaggle or the real dataset; results are not claimed. It requires PyTorch plus the existing baseline dependencies in the notebook environment.
+
+
