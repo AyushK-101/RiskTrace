@@ -40,4 +40,7 @@ Import [the Kaggle notebook](notebooks/kaggle_research.ipynb), attach the origin
 
 The [dataset publisher's data card](https://www.kaggle.com/datasets/ellipticco/elliptic-data-set) identifies future information in address features f23–f94 and forward-neighbor features f131–f166. The Kaggle pilot uses zero-based CSV columns 2–21 (20 numeric columns), excludes the timestamp, the flagged address range and all aggregate features, and omits an additional boundary column conservatively. The publisher does not fully specify feature semantics; this does not establish transaction-time availability. Graphs represent end-of-window context and results are retrospective. The split was inspected before running test scores; the reported initial run is exploratory and cannot serve as a fresh untouched holdout for subsequent tuning.
 
+## Multi-seed comparison
+
+The exploratory command `python -m risktrace.compare data/raw --output artifacts/comparison` runs seeds 11, 23, and 42 with fixed hyperparameters and emits pooled and per-time-step results. Both graph and tabular preprocessing now fit on labeled training nodes only; unknown training nodes may still participate in graph message passing. Per-time AP is null when either class is absent. Seed variation is not a confidence interval, time slices are correlated, and the previously inspected test split is exploratory. The code and Kaggle notebook require PyTorch. Do not interpret results as an independent final test or real-time performance.
 
