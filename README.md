@@ -1,0 +1,32 @@
+# RiskTrace
+
+An interactive, synthetic transaction investigation demo. Open [index.html](index.html) in a browser; no installation, API key, or paid service is needed. Select a case to see its directed graph and evidence-linked summary. The sparse example demonstrates abstention.
+
+## Status
+
+This is an early interface prototype, not the completed research system. Scores, transactions and evidence are fictional. The summary is deterministic; there is no trained classifier, LLM, agent, backend, real dataset, or measured performance. The demo does not make financial decisions or prove wrongdoing. It is not affiliated with PayPal.
+
+The intended next milestones are licensed acquisition and audit of the [Elliptic dataset](https://www.kaggle.com/datasets/ellipticco/elliptic-data-set), leakage-safe temporal model training and evaluation, bounded evidence retrieval, a verifiable tool-calling agent, and a held-out benchmark. See the [research paper](https://arxiv.org/abs/1908.02591) for context. Do not commit raw data without confirming its terms.
+
+## Publishing
+
+The site is static and can be published free with GitHub Pages from the repository root. Once enabled, add the resulting URL here as the demo link.
+
+## Research pipeline (experimental)
+
+A first data audit and temporal tabular baseline are implemented in `risktrace/`. They have not yet been run against the Elliptic release. Obtain the dataset directly from Kaggle after reviewing its terms; place the three CSV files in `data/raw/` and keep them out of Git. Use Python 3.11+ and install with `pip install -e .`. Run:
+
+```bash
+python -m risktrace.audit data/raw --output artifacts/audit.json
+python -m risktrace.baselines data/raw --local-feature-count N --output artifacts/baselines.json
+```
+
+Replace `N` with the local feature count verified from the dataset documentation. The code excludes unknown labels, fits preprocessing on training only, selects F1 thresholds on validation, and evaluates on a later test period. The exact schema and feature positions still need validation against the actual downloaded edition. Avoid repeated test-set tuning. GraphSAGE, a real agent, benchmark, and production API are not implemented.
+
+The bounded graph retrieval module can be checked without third-party dependencies:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+It restricts traversal to the case's time step, preserves flow direction, and reports truncation. It is not yet connected to the browser demo or a live evidence store.
