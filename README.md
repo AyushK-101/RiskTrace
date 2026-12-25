@@ -44,3 +44,5 @@ The [dataset publisher's data card](https://www.kaggle.com/datasets/ellipticco/e
 
 The exploratory command `python -m risktrace.compare data/raw --output artifacts/comparison` runs seeds 11, 23, and 42 with fixed hyperparameters and emits pooled and per-time-step results. Both graph and tabular preprocessing now fit on labeled training nodes only; unknown training nodes may still participate in graph message passing. Per-time AP is null when either class is absent. Seed variation is not a confidence interval, time slices are correlated, and the previously inspected test split is exploratory. The code and Kaggle notebook require PyTorch. Do not interpret results as an independent final test or real-time performance.
 
+The completed exploratory comparison is documented in [multi-seed results](docs/multiseed-results.md), including all 15 test time slices and their labeled-positive counts.
+
