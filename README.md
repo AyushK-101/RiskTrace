@@ -2,7 +2,9 @@
 
 **[Open the interactive demo](https://ayushk-101.github.io/RiskTrace/)** · [Research results](docs/multiseed-results.md) · [Kaggle notebook](notebooks/kaggle_research.ipynb)
 
-RiskTrace is a portfolio project exploring transaction-risk research and evidence review. The demo lets a reviewer select a fictional case, inspect directed links, and see observations tied to retrieved record IDs. An isolated case demonstrates an insufficient-evidence outcome. Everything in the demo, including the displayed scores, is synthetic and runs in the browser; it does not run the trained models or access real financial data.
+A model can rank a transaction, but an investigator still needs to understand what is connected to it. RiskTrace explores both sides of that problem: an experimental comparison on **real historical Elliptic Bitcoin data**, and a **fictional interactive walkthrough** of how graph evidence could be reviewed.
+
+In the [demo](https://ayushk-101.github.io/RiskTrace/), choose a case, follow the directed links, and open the source records behind the notes. Try the isolated case to see an insufficient-evidence outcome. The case data and displayed scores are invented; the browser does not load the research dataset or run the trained models.
 
 The evidence workflow deterministically traverses a case's fictional graph with limits of two hops, 40 nodes and 80 edges, preserves flow direction, and identifies truncation. Its notes are generated from the retrieved records. This is a bounded rules-based prototype, not an LLM agent, production investigation tool, or proof of wrongdoing. It is an independent project and is not affiliated with PayPal.
 
