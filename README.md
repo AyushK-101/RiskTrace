@@ -6,7 +6,7 @@ A model can rank a transaction, but an investigator still needs to understand wh
 
 In the [demo](https://ayushk-101.github.io/RiskTrace/), choose a case, follow the directed links, and open the source records behind the notes. Try the isolated case to see an insufficient-evidence outcome. The case data and displayed scores are invented; the browser does not load the research dataset or run the trained models.
 
-The evidence workflow deterministically traverses a case's fictional graph with limits of two hops, 40 nodes and 80 edges, preserves flow direction, and identifies truncation. Its notes are generated from the retrieved records. This is a bounded rules-based prototype, not an LLM agent, production investigation tool, or proof of wrongdoing. It is an independent project and is not affiliated with PayPal.
+The browser workflow deterministically traverses a case's fictional graph with limits of two hops, 40 nodes and 80 edges, preserves flow direction, and identifies truncation. Its notes are generated from the retrieved records. A separate experimental local-model tool-calling prototype and read-only SQLite evidence loader are available in Python; they are not connected to the public demo and have not been evaluated with a real model. This is an independent research project, not a production investigation tool or proof of wrongdoing, and is not affiliated with PayPal.
 
 ## Research findings
 
@@ -22,6 +22,8 @@ These results are exploratory: the test window was previously inspected, labels 
 4. Save a Kaggle version or download permitted outputs if you need them after the session. Runtime and numerical results can vary with the environment; the recorded run's versions and aggregate results are in the research report. The repository does not redistribute the dataset or row-level predictions.
 
 The Python pipeline provides dataset audit, temporal tabular baselines, GraphSAGE, per-window evaluation, and a separate bounded graph-retrieval module. Preprocessing is fitted on labeled training nodes; unknown labels are excluded from supervised loss and metrics but may participate in graph message passing. See the notebook and research report for the exact protocol and data-availability limitations.
+
+The [independent evaluation plan](docs/next-evaluation.md) explains why a fresh compatible holdout and real participant study remain open, and how to run the experimental local-model prototype against a label-free SQLite store. Scripted unit tests verify its control flow; they are not a model benchmark.
 
 ## Run and test locally
 
