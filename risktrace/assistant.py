@@ -72,7 +72,7 @@ def run_assistant(case_id, nodes, edges, provider, *, max_calls=3):
             'truncated': evidence['truncated'] if evidence else False,
             'tool_trace':trace, 'failure':failure,
             'elapsed_seconds':round(time.monotonic()-start, 4),
-            'limitations':['Synthetic research evidence; no finding of wrongdoing.',
+            'limitations':['Research evidence; a link is not a finding of wrongdoing.',
                            'Generated statements are deterministic, not model-authored.']}
 
 def main():
