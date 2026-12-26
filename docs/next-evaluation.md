@@ -16,3 +16,5 @@ The optional read-only SQLite store expects `transactions(tx_id TEXT PRIMARY KEY
 
 Before claiming an evaluated agent, freeze a separate synthetic case set and rubric, run an actual named local model against the same cases as deterministic and no-evidence baselines, record errors and latency, and have independent reviewers assess claim support. The current scripted tests verify control flow only; human review and measured real-model evaluation are pending.
 
+For a preliminary smoke check, run `python -m risktrace.assistant_eval --model LOCAL_MODEL` with Ollama running locally. This compares a model with deterministic retrieval and no-evidence baselines on three public synthetic cases, recording exact evidence matches, failures and latency. The cases were developed with the implementation and are not a held-out benchmark. Provider errors cause a nonzero exit and cannot be counted as successful abstentions. No local-model results have been recorded yet.
+
